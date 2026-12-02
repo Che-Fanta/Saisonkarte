@@ -528,7 +528,7 @@
           <li><b>Einmal teilnehmen:</b> Jede Person hat genau einen Tippschein (einmal 20 CHF). Deine Tipps kannst du <b>bis zum Tippschluss beliebig ändern</b>, es zählt der zuletzt gespeicherte Stand.</li>
           <li><b>Frist:</b> Tippen bis <b id="tpRegelFrist"></b>.</li>
           <li><b>Offen:</b> Alle Tipps sind sofort für alle sichtbar.</li>
-          <li><b>Gewertet</b> wird die Meisterschaft (Brack Super League) nach der letzten Runde, also inkl. Finalrunde. Cup, Europacup, Testspiele und Barrage zählen nicht. Massgebend sind die offiziellen Zahlen der Swiss Football League.</li>
+          <li><b>Gewertet</b> wird nur die Liga (Brack Super League) nach der letzten Runde, also inkl. Finalrunde. Cup, Europacup, Testspiele und Barrage zählen nicht. Massgebend sind die offiziellen Zahlen der Swiss Football League.</li>
           <li><b>Leer gelassen</b> = 0 Punkte für diese Frage.</li>
           <li><b>Teilpunkte:</b> Bei Zahlenfragen gibt es auch Punkte, wenn du knapp daneben liegst. «Daneben» heisst der Abstand zur richtigen Zahl, egal ob drüber oder drunter.</li>
           <li><b>Gleichstand:</b> Zuerst entscheidet die Stichfrage (wer näher dran ist), dann die Anzahl Volltreffer.</li>
@@ -1843,35 +1843,35 @@
   const TP_TEAMS = ["FC St. Gallen","BSC Young Boys","FC Basel","FC Lugano","Servette FC","FC Luzern","FC Zürich",
     "Grasshopper Club Zürich","FC Sion","Lausanne-Sport","FC Thun","FC Vaduz"];
   const TP_FRAGEN = [
-    { id:"platz", titel:"Auf welchem Platz beendet der FCSG die Saison?", typ:"platz", stufen:[[0,10],[1,5],[2,2]],
-      regel:"Richtiger Platz: 10 Punkte · 1 Platz daneben: 5 · 2 Plätze daneben: 2 · mehr: 0.",
+    { id:"platz", titel:"Auf welchem Liga-Platz beendet der FCSG die Saison?", typ:"platz", stufen:[[0,10],[1,5],[2,2]],
+      regel:"Richtiger Platz: 10 Punkte · 1 Platz daneben: 5 · 2 Plätze daneben: 2 · mehr: 0. Es zählt der Platz in der Liga-Schlusstabelle nach der letzten Runde (inkl. Finalrunde).",
       beispiel:"Du tippst 4. Platz. Vierter: 10 Pkt, Dritter oder Fünfter: 5 Pkt, Zweiter oder Sechster: 2 Pkt." },
-    { id:"punkte", titel:"Wie viele Punkte holt der FCSG total?", typ:"zahl", min:0, max:114, stufen:[[0,10],[2,6],[5,3]],
-      regel:"Genau richtig: 10 Punkte · bis 2 daneben: 6 · bis 5 daneben: 3 · mehr: 0. Punkte nach der letzten Runde (inkl. Finalrunde).",
-      beispiel:"Du tippst 55. Bei 55: 10 Pkt, bei 53–57: 6 Pkt, bei 50–60: 3 Pkt." },
-    { id:"tordiff", titel:"Wie hoch ist die Tordifferenz des FCSG am Schluss?", typ:"zahl", min:-80, max:80, stufen:[[0,8],[3,4],[6,2]],
-      regel:"Genau richtig: 8 Punkte · bis 3 daneben: 4 · bis 6 daneben: 2 · mehr: 0. Negative Tordifferenz mit Minus eingeben.",
+    { id:"punkte", titel:"Wie viele Liga-Punkte holt der FCSG total?", typ:"zahl", min:0, max:114, stufen:[[0,10],[2,6],[5,3]],
+      regel:"Genau richtig: 10 Punkte · bis 2 daneben: 6 · bis 5 daneben: 3 · mehr: 0. Liga-Punkte nach der letzten Runde (inkl. Finalrunde).",
+      beispiel:"Du tippst 55 Liga-Punkte. Bei 55: 10 Pkt, bei 53–57: 6 Pkt, bei 50–60: 3 Pkt." },
+    { id:"tordiff", titel:"Wie hoch ist die Liga-Tordifferenz des FCSG am Schluss?", typ:"zahl", min:-80, max:80, stufen:[[0,8],[3,4],[6,2]],
+      regel:"Genau richtig: 8 Punkte · bis 3 daneben: 4 · bis 6 daneben: 2 · mehr: 0. Liga-Tordifferenz nach der letzten Runde (inkl. Finalrunde). Negative Tordifferenz mit Minus eingeben.",
       beispiel:"Du tippst +5. Bei +5: 8 Pkt, bei +2 bis +8: 4 Pkt, bei −1 bis +11: 2 Pkt." },
     { id:"torjaeger", titel:"Welcher FCSG-Spieler schiesst die meisten Liga-Tore?", typ:"spieler", punkte:8,
       regel:"Richtiger Spieler: 8 Punkte, sonst 0. Zur Auswahl stehen alle FCSG-Spieler mit mehr als 180 Liga-Minuten bis 02.12.2026. Nur Meisterschaftstore, Penaltys zählen, Eigentore nicht. Haben mehrere gleich viele Tore, gilt jeder davon als richtig.",
-      beispiel:"Spieler A und B schiessen beide 11 Tore: Wer A oder B getippt hat, bekommt 8 Pkt." },
+      beispiel:"Spieler A und B schiessen beide 11 Liga-Tore: Wer A oder B getippt hat, bekommt 8 Pkt." },
     { id:"torjaegerTore", titel:"Wie viele Liga-Tore schiesst der beste FCSG-Torschütze?", typ:"zahl", min:0, max:50, stufen:[[0,6],[1,3],[3,1]],
-      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · bis 3 daneben: 1 · mehr: 0. Zählt auch, wenn du bei der Frage davor den falschen Spieler getippt hast.",
-      beispiel:"Du tippst 12. Bei 12 Toren: 6 Pkt, bei 11 oder 13: 3 Pkt, bei 9–15: 1 Pkt." },
-    { id:"meister", titel:"Wer wird Schweizer Meister?", typ:"team", punkte:6,
-      regel:"Richtiges Team: 6 Punkte, sonst 0.", beispiel:"Du tippst YB, YB wird Meister: 6 Pkt." },
-    { id:"letzter", titel:"Wer wird Letzter?", typ:"team", punkte:6,
-      regel:"Richtiges Team: 6 Punkte, sonst 0. Gemeint ist der 12. Platz der Schlusstabelle (vor einer allfälligen Barrage).",
-      beispiel:"Du tippst Vaduz, Vaduz wird Zwölfter: 6 Pkt." },
-    { id:"heimsiege", titel:"Wie viele Heimsiege holt der FCSG in der ganzen Saison?", typ:"zahl", min:0, max:19, stufen:[[0,6],[1,3],[2,1]],
-      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · 2 daneben: 1 · mehr: 0. Alle Liga-Heimspiele inkl. Finalrunde.",
-      beispiel:"Du tippst 9. Bei 9: 6 Pkt, bei 8 oder 10: 3 Pkt, bei 7 oder 11: 1 Pkt." },
-    { id:"rot", titel:"😄 Fun: Wie viele Platzverweise kassiert der FCSG in der Meisterschaft?", typ:"zahl", min:0, max:20, stufen:[[0,5],[1,2]],
-      regel:"Genau richtig: 5 Punkte · 1 daneben: 2 · mehr: 0. Direkte Rote und Gelb-Rote Karten gegen FCSG-Spieler auf dem Platz (nicht Trainer oder Ersatzbank).",
-      beispiel:"Du tippst 3. Bei 3: 5 Pkt, bei 2 oder 4: 2 Pkt." },
+      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · bis 3 daneben: 1 · mehr: 0. Nur Liga-Tore. Zählt auch, wenn du bei der Frage davor den falschen Spieler getippt hast.",
+      beispiel:"Du tippst 12. Bei 12 Liga-Toren: 6 Pkt, bei 11 oder 13: 3 Pkt, bei 9–15: 1 Pkt." },
+    { id:"meister", titel:"Wer wird Liga-Meister (Schweizer Meister)?", typ:"team", punkte:6,
+      regel:"Richtiges Team: 6 Punkte, sonst 0. Es zählt der 1. Platz der Liga nach der letzten Runde (inkl. Finalrunde).", beispiel:"Du tippst YB, YB wird Liga-Meister: 6 Pkt." },
+    { id:"letzter", titel:"Wer wird Liga-Letzter?", typ:"team", punkte:6,
+      regel:"Richtiges Team: 6 Punkte, sonst 0. Gemeint ist der 12. Platz der Liga-Schlusstabelle (vor einer allfälligen Barrage).",
+      beispiel:"Du tippst Vaduz, Vaduz wird Liga-Zwölfter: 6 Pkt." },
+    { id:"heimsiege", titel:"Wie viele Liga-Heimsiege holt der FCSG total?", typ:"zahl", min:0, max:19, stufen:[[0,6],[1,3],[2,1]],
+      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · 2 daneben: 1 · mehr: 0. Alle Liga-Heimspiele inkl. Finalrunde (kein Cup, kein Europacup).",
+      beispiel:"Du tippst 9 Liga-Heimsiege. Bei 9: 6 Pkt, bei 8 oder 10: 3 Pkt, bei 7 oder 11: 1 Pkt." },
+    { id:"rot", titel:"😄 Fun: Wie viele Liga-Platzverweise kassiert der FCSG total?", typ:"zahl", min:0, max:20, stufen:[[0,5],[1,2]],
+      regel:"Genau richtig: 5 Punkte · 1 daneben: 2 · mehr: 0. Nur Liga-Spiele inkl. Finalrunde. Direkte Rote und Gelb-Rote Karten gegen FCSG-Spieler auf dem Platz (nicht Trainer oder Ersatzbank).",
+      beispiel:"Du tippst 3 Platzverweise. Bei 3: 5 Pkt, bei 2 oder 4: 2 Pkt." },
     { id:"tore", titel:"Stichfrage: Wie viele Liga-Tore schiesst der FCSG total?", typ:"zahl", min:0, max:150, stich:true,
-      regel:"Gibt keine Punkte. Entscheidet nur bei Punktgleichheit: Wer näher an der richtigen Zahl liegt, steht vorne.",
-      beispiel:"Peter und Hubi haben beide 40 Pkt. FCSG schiesst 58 Tore, Peter tippte 55 (3 daneben), Hubi 63 (5 daneben): Peter steht vorne." },
+      regel:"Gibt keine Punkte. Entscheidet nur bei Punktgleichheit: Wer näher an der richtigen Zahl liegt, steht vorne. Nur Liga-Tore inkl. Finalrunde.",
+      beispiel:"Peter und Hubi haben beide 40 Pkt. FCSG schiesst 58 Liga-Tore, Peter tippte 55 (3 daneben), Hubi 63 (5 daneben): Peter steht vorne." },
   ];
   let tp = { tipps:{}, bezahlt:{}, resultate:{} };
 
