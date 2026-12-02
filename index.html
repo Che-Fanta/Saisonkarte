@@ -325,6 +325,28 @@
   .made-by strong { font-size: 1.05rem; letter-spacing: 0.04em; color: #2B221C; font-weight: 800; }
   .made-by strong span { color: #A63D1C; }
   @media print { .made-by { display: none; } }
+  /* Tippspiel */
+  .tp-frist { background: var(--gruen-dunkel); color: #fff; padding: .6rem .9rem; border-radius: 10px; }
+  .tp-frist span { font-family: "Bebas Neue", sans-serif; font-size: 1.3rem; letter-spacing: .05em; color: #ffd400; margin-left: .4rem; }
+  .tp-pott { margin: .7rem 0; font-size: 1.05rem; }
+  .tp-pott b.gross { font-family: "Bebas Neue", sans-serif; font-size: 2rem; color: var(--gruen); letter-spacing: .04em; }
+  .tp-regeln { background: #f1faf3; color: #10261a; border: 2px solid var(--gruen); }
+  .tp-regeln summary { color: #fff; }
+  .tp-regeln-inhalt { padding: .3rem .9rem .9rem; line-height: 1.45; }
+  .tp-frage { display: grid; grid-template-columns: 2rem 1fr auto; gap: .25rem .8rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid #e3efe6; }
+  .tp-frage .nr { font-family: "Bebas Neue", sans-serif; font-size: 1.5rem; color: var(--gruen); }
+  .tp-frage .titel { font-weight: 700; }
+  .tp-frage .regel { grid-column: 2 / 4; font-size: .8rem; color: #6b7d71; }
+  .tp-frage input[type=number] { width: 100px; }
+  .tp-frage select, .tp-frage input[type=text] { width: 230px; max-width: 100%; }
+  .tp-frage.stich { background: #fff8d6; border-radius: 8px; padding-left: .4rem; }
+  .tp-scroll { overflow-x: auto; }
+  #tippspielBox td.links, #tpRegelTabelle td.links { text-align: left; }
+  #tippspielBox td.treffer { background: #c9f2d5 !important; font-weight: 700; }
+  #tippspielBox td.halb { background: #fff1b8 !important; }
+  .tp-bezahlt { color: var(--gruen); font-weight: 700; }
+  .tp-offen { color: var(--rot); font-weight: 700; }
+  @media (max-width: 600px) { .tp-frage { grid-template-columns: 1.6rem 1fr; } .tp-frage > :nth-child(3) { grid-column: 2; } .tp-frage .regel { grid-column: 2; } }
 </style>
 </head>
 <body>
@@ -494,6 +516,36 @@
     <div id="statistik"></div>
   </div>
 
+  <div class="section-box" id="tippspielBox">
+    <h2>🔮 Saison-Tippspiel 2026/27</h2>
+    <div class="tp-frist">⏳ Tipps abgeben bis <b id="tpFristText"></b> <span id="tpCountdown"></span></div>
+    <div class="tp-pott" id="tpPott"></div>
+    <details class="tp-regeln">
+      <summary>📋 Spielregeln &amp; Punkte</summary>
+      <div class="tp-regeln-inhalt">
+        <ul>
+          <li><b>Einsatz:</b> 20 CHF pro Person, per <b>TWINT an Peter</b>. Der ganze Einsatz kommt in den Pott. Peter markiert im Admin, wer bezahlt hat.</li>
+          <li><b>Nur einmal:</b> Jede Person kann genau einmal tippen. Nach dem Abgeben lassen sich die Tipps <b>nicht mehr ändern</b>, also vorher gut überlegen.</li>
+          <li><b>Frist:</b> Tippen bis <b id="tpRegelFrist"></b>.</li>
+          <li><b>Offen:</b> Alle Tipps sind sofort für alle sichtbar.</li>
+          <li><b>Gewertet</b> wird die Meisterschaft (Brack Super League) nach der letzten Runde, also inkl. Finalrunde. Cup, Europacup, Testspiele und Barrage zählen nicht. Massgebend sind die offiziellen Zahlen der Swiss Football League.</li>
+          <li><b>Leer gelassen</b> = 0 Punkte für diese Frage.</li>
+          <li><b>Teilpunkte:</b> Bei Zahlenfragen gibt es auch Punkte, wenn du knapp daneben liegst. «Daneben» heisst der Abstand zur richtigen Zahl, egal ob drüber oder drunter.</li>
+          <li><b>Gleichstand:</b> Zuerst entscheidet die Stichfrage (wer näher dran ist), dann die Anzahl Volltreffer.</li>
+          <li><b>Maximal</b> sind <b id="tpRegelMax"></b> Punkte möglich.</li>
+        </ul>
+        <div class="tp-scroll"><table id="tpRegelTabelle"></table></div>
+      </div>
+    </details>
+    <h3 style="color:#0b3d1f;margin:1rem 0 .2rem;">Deine Tipps</h3>
+    <div id="tpFragen"></div>
+    <div style="margin-top:.8rem;"><button id="tpAbgeben" type="button">Tipps endgültig abgeben</button> <span id="tpStatus"></span></div>
+    <h3 style="color:#0b3d1f;margin:1.2rem 0 .2rem;">Alle Tipps</h3>
+    <div id="tpAlle"></div>
+    <h3 style="color:#0b3d1f;margin:1.2rem 0 .2rem;">🏆 Rangliste</h3>
+    <div id="tpRangliste"></div>
+  </div>
+
   <div class="section-box">
     <h2>💰 Der Coup – Tresor im Kybunpark</h2>
     <p class="muted">Plane deinen Coup: Maske, Einstieg, Fluchtfahrzeug. Dann pro Runde <strong>ein Kabel</strong> durchschneiden – zwei sind sicher, eins löst den Alarm aus. Nach jeder Runde kannst du mit der Beute <strong>abhauen</strong> oder weiterzocken. Reine Glückssache – und auch die Flucht klappt nicht immer …</p>
@@ -552,6 +604,19 @@
       <p id="addStatus" class="ok"></p>
     </div>
 
+    <div class="section-box">
+      <h2>🔮 Tippspiel: Teilnehmer &amp; Zahlungen</h2>
+      <div id="tpAdminTeilnehmer"></div>
+      <p id="tpAdminStatus" class="ok"></p>
+    </div>
+    <div class="section-box">
+      <h2>🔮 Tippspiel: Resultate (Saisonende)</h2>
+      <p class="muted">Nach der letzten Runde die richtigen Antworten eintragen, dann rechnen sich die Punkte automatisch. Leere Felder zählen noch nicht. Beim Torschützen bei Gleichstand mehrere Namen mit Komma eintragen.</p>
+      <div id="tpAdminResultate"></div>
+      <label style="font-weight:600;">FCSG-Kader (ein Name pro Zeile, erscheint als Vorschlag beim Torschützen-Tipp)</label>
+      <textarea id="tpKader" rows="5" style="width:100%;box-sizing:border-box;border:2px solid var(--gruen);border-radius:8px;font-family:inherit;padding:.4rem;"></textarea>
+      <div><button id="tpResultateSpeichern" type="button">Resultate &amp; Kader speichern</button> <span id="tpResStatus" class="ok"></span></div>
+    </div>
     <div class="section-box">
       <h2>Spiele &amp; Sichtbarkeit</h2>
       <p class="muted"><strong>Bearbeiten</strong> = Datum/Zeit/Gegner anpassen. Häkchen entfernen = <strong>ausblenden</strong> (Reservierungen bleiben erhalten). <strong>Löschen</strong> entfernt das Spiel inkl. Reservierungen (mit Rückfrage). Spiele werden zudem automatisch 24 Std. nach Anpfiff ausgeblendet – die Buchungen bleiben gespeichert.</p>
@@ -1253,6 +1318,7 @@
     window.weihnachtsIntro(currentUser);
     window.gtaIntro(currentUser);
     ladeSpiele();
+    tpStart();
   });
   document.getElementById("btnLogout").addEventListener("click", () => {
     currentUser = null;
@@ -1601,6 +1667,7 @@
       adminUserInput.value = ""; adminPassInput.value = "";
       adminContent.style.display = "block";
       ladeAdminGames();
+      tpAdminLaden();
     } else {
       adminError.textContent = "Falscher Benutzername oder Passwort!";
     }
@@ -1756,6 +1823,225 @@
     } catch (err) {
       addStatus.className = "error"; addStatus.textContent = "Fehler: " + err.message;
     }
+  });
+
+  // ====================================================================
+  // SAISON-TIPPSPIEL 2026/27
+  // Daten im gleichen Dokument unter data.tippspiel:
+  //   tipps     -> { user: { frageId: wert, _am: ISO } }   (nur einmal abgebbar)
+  //   bezahlt   -> { user: true }                           (Admin markiert)
+  //   resultate -> { frageId: wert }                        (Admin, Saisonende)
+  //   kader     -> [ "Name", ... ]                          (Admin, Vorschläge Torschütze)
+  // ====================================================================
+  const TP_SCHLUSS = new Date("2027-01-10T23:59:00");
+  const TP_EINSATZ = 20;
+  const TP_TEAMS = ["FC St. Gallen","BSC Young Boys","FC Basel","FC Lugano","Servette FC","FC Luzern","FC Zürich",
+    "Grasshopper Club Zürich","FC Sion","Lausanne-Sport","FC Thun","FC Vaduz"];
+  const TP_FRAGEN = [
+    { id:"platz", titel:"Auf welchem Platz beendet der FCSG die Saison?", typ:"platz", stufen:[[0,10],[1,5],[2,2]],
+      regel:"Richtiger Platz: 10 Punkte · 1 Platz daneben: 5 · 2 Plätze daneben: 2 · mehr: 0.",
+      beispiel:"Du tippst 4. Platz. Vierter: 10 Pkt, Dritter oder Fünfter: 5 Pkt, Zweiter oder Sechster: 2 Pkt." },
+    { id:"punkte", titel:"Wie viele Punkte holt der FCSG total?", typ:"zahl", min:0, max:114, stufen:[[0,10],[2,6],[5,3]],
+      regel:"Genau richtig: 10 Punkte · bis 2 daneben: 6 · bis 5 daneben: 3 · mehr: 0. Punkte nach der letzten Runde (inkl. Finalrunde).",
+      beispiel:"Du tippst 55. Bei 55: 10 Pkt, bei 53–57: 6 Pkt, bei 50–60: 3 Pkt." },
+    { id:"tordiff", titel:"Wie hoch ist die Tordifferenz des FCSG am Schluss?", typ:"zahl", min:-80, max:80, stufen:[[0,8],[3,4],[6,2]],
+      regel:"Genau richtig: 8 Punkte · bis 3 daneben: 4 · bis 6 daneben: 2 · mehr: 0. Negative Tordifferenz mit Minus eingeben.",
+      beispiel:"Du tippst +5. Bei +5: 8 Pkt, bei +2 bis +8: 4 Pkt, bei −1 bis +11: 2 Pkt." },
+    { id:"torjaeger", titel:"Welcher FCSG-Spieler schiesst die meisten Liga-Tore?", typ:"spieler", punkte:8,
+      regel:"Richtiger Spieler: 8 Punkte, sonst 0. Nur Meisterschaftstore, Penaltys zählen, Eigentore nicht. Haben mehrere gleich viele Tore, gilt jeder davon als richtig.",
+      beispiel:"Spieler A und B schiessen beide 11 Tore: Wer A oder B getippt hat, bekommt 8 Pkt." },
+    { id:"torjaegerTore", titel:"Wie viele Liga-Tore schiesst der beste FCSG-Torschütze?", typ:"zahl", min:0, max:50, stufen:[[0,6],[1,3],[3,1]],
+      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · bis 3 daneben: 1 · mehr: 0. Zählt auch, wenn du bei der Frage davor den falschen Spieler getippt hast.",
+      beispiel:"Du tippst 12. Bei 12 Toren: 6 Pkt, bei 11 oder 13: 3 Pkt, bei 9–15: 1 Pkt." },
+    { id:"meister", titel:"Wer wird Schweizer Meister?", typ:"team", punkte:6,
+      regel:"Richtiges Team: 6 Punkte, sonst 0.", beispiel:"Du tippst YB, YB wird Meister: 6 Pkt." },
+    { id:"letzter", titel:"Wer wird Letzter?", typ:"team", punkte:6,
+      regel:"Richtiges Team: 6 Punkte, sonst 0. Gemeint ist der 12. Platz der Schlusstabelle (vor einer allfälligen Barrage).",
+      beispiel:"Du tippst Vaduz, Vaduz wird Zwölfter: 6 Pkt." },
+    { id:"heimsiege", titel:"Wie viele Heimsiege holt der FCSG in der ganzen Saison?", typ:"zahl", min:0, max:19, stufen:[[0,6],[1,3],[2,1]],
+      regel:"Genau richtig: 6 Punkte · 1 daneben: 3 · 2 daneben: 1 · mehr: 0. Alle Liga-Heimspiele inkl. Finalrunde.",
+      beispiel:"Du tippst 9. Bei 9: 6 Pkt, bei 8 oder 10: 3 Pkt, bei 7 oder 11: 1 Pkt." },
+    { id:"rot", titel:"😄 Fun: Wie viele Platzverweise kassiert der FCSG in der Meisterschaft?", typ:"zahl", min:0, max:20, stufen:[[0,5],[1,2]],
+      regel:"Genau richtig: 5 Punkte · 1 daneben: 2 · mehr: 0. Direkte Rote und Gelb-Rote Karten gegen FCSG-Spieler auf dem Platz (nicht Trainer oder Ersatzbank).",
+      beispiel:"Du tippst 3. Bei 3: 5 Pkt, bei 2 oder 4: 2 Pkt." },
+    { id:"tore", titel:"Stichfrage: Wie viele Liga-Tore schiesst der FCSG total?", typ:"zahl", min:0, max:150, stich:true,
+      regel:"Gibt keine Punkte. Entscheidet nur bei Punktgleichheit: Wer näher an der richtigen Zahl liegt, steht vorne.",
+      beispiel:"Peter und Hubi haben beide 40 Pkt. FCSG schiesst 58 Tore, Peter tippte 55 (3 daneben), Hubi 63 (5 daneben): Peter steht vorne." },
+  ];
+  let tp = { tipps:{}, bezahlt:{}, resultate:{}, kader:[] };
+
+  const tpEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const tpNorm = s => String(s ?? "").trim().toLowerCase();
+  const tpLeer = v => v === undefined || v === null || v === "";
+  const tpZu = () => Date.now() >= TP_SCHLUSS.getTime();
+  const tpMax = f => f.stich ? 0 : f.stufen ? f.stufen[0][1] : f.punkte;
+  const tpZeige = (f, v) => tpLeer(v) ? "–" : (f.id === "tordiff" && Number(v) > 0 ? "+" + v : f.typ === "platz" ? v + "." : v);
+  const tpFristText = () => TP_SCHLUSS.toLocaleString("de-CH", { weekday:"long", day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" }) + " Uhr";
+
+  async function tpLaden() {
+    const snap = await getDoc(dataRef);
+    const t = (snap.exists() && snap.data().tippspiel) || {};
+    tp = { tipps: t.tipps || {}, bezahlt: t.bezahlt || {}, resultate: t.resultate || {}, kader: t.kader || [] };
+  }
+  function tpPunkte(f, tipp) {
+    const res = tp.resultate[f.id];
+    if (f.stich || tpLeer(tipp) || tpLeer(res)) return null;
+    if (f.typ === "team") return tpNorm(tipp) === tpNorm(res) ? f.punkte : 0;
+    if (f.typ === "spieler") return String(res).split(",").map(tpNorm).includes(tpNorm(tipp)) ? f.punkte : 0;
+    const diff = Math.abs(Number(tipp) - Number(res));
+    for (const [bis, p] of f.stufen) if (diff <= bis) return p;
+    return 0;
+  }
+  function tpFeld(f, wert, prefix, disabled) {
+    const id = prefix + f.id, dis = disabled ? "disabled" : "";
+    if (f.typ === "platz" || f.typ === "team") {
+      const opts = f.typ === "platz" ? Array.from({ length: 12 }, (_, i) => [String(i + 1), (i + 1) + ". Platz"]) : TP_TEAMS.map(t => [t, t]);
+      return `<select id="${id}" ${dis}><option value="">– wählen –</option>${opts.map(([v, l]) =>
+        `<option value="${tpEsc(v)}" ${String(wert) === v ? "selected" : ""}>${tpEsc(l)}</option>`).join("")}</select>`;
+    }
+    if (f.typ === "spieler") return `<input type="text" id="${id}" list="tpKaderListe" value="${tpEsc(wert)}" placeholder="${prefix === "tpRes_" ? "Name(n), mit Komma" : "Spielername"}" ${dis}>`;
+    return `<input type="number" id="${id}" min="${f.min}" max="${f.max}" value="${tpEsc(wert)}" ${dis}>`;
+  }
+  function tpLese(prefix) {
+    const t = {};
+    for (const f of TP_FRAGEN) {
+      const v = document.getElementById(prefix + f.id).value.trim();
+      if (v !== "") t[f.id] = (f.typ === "zahl" || f.typ === "platz") ? Number(v) : v;
+    }
+    return t;
+  }
+
+  function tpRender() {
+    const box = document.getElementById("tippspielBox");
+    if (!box || !currentUser) return;
+    const teilnehmer = users.filter(u => tp.tipps[u]);
+    const bezahltAnz = teilnehmer.filter(u => tp.bezahlt[u]).length;
+    const maxTotal = TP_FRAGEN.reduce((s, f) => s + tpMax(f), 0);
+    document.getElementById("tpFristText").textContent = tpFristText();
+    document.getElementById("tpRegelFrist").textContent = tpFristText();
+    document.getElementById("tpRegelMax").textContent = maxTotal;
+    tpCountdown();
+    document.getElementById("tpPott").innerHTML =
+      `💰 Pott: <b class="gross">CHF ${teilnehmer.length * TP_EINSATZ}</b> · ${teilnehmer.length} Teilnehmer à CHF ${TP_EINSATZ} · davon ${bezahltAnz} bezahlt (CHF ${bezahltAnz * TP_EINSATZ} bei Peter)`;
+
+    const stufe = f => f.stich ? "–" : f.stufen ? f.stufen.map(([bis, p]) => `${bis === 0 ? "genau" : "bis " + bis + " daneben"}: <b>${p}</b>`).join("<br>") : `richtig: <b>${f.punkte}</b>`;
+    document.getElementById("tpRegelTabelle").innerHTML = `<tr><th>#</th><th>Frage</th><th>Punkte</th><th>Max.</th></tr>` +
+      TP_FRAGEN.map((f, i) => `<tr><td>${f.stich ? "★" : i + 1}</td><td class="links">${tpEsc(f.titel)}</td><td class="links">${stufe(f)}</td><td><b>${f.stich ? "Stichfrage" : tpMax(f)}</b></td></tr>`).join("") +
+      `<tr><td></td><td class="links"><b>Total</b></td><td></td><td><b>${maxTotal}</b></td></tr>`;
+
+    // Eigene Tipps
+    const meine = tp.tipps[currentUser];
+    const gesperrt = !!meine || tpZu();
+    document.getElementById("tpFragen").innerHTML = `<datalist id="tpKaderListe">${tp.kader.map(n => `<option value="${tpEsc(n)}">`).join("")}</datalist>` +
+      TP_FRAGEN.map((f, i) => `<div class="tp-frage ${f.stich ? "stich" : ""}">
+        <div class="nr">${f.stich ? "★" : i + 1}</div><div class="titel">${tpEsc(f.titel)}</div>
+        <div>${tpFeld(f, meine ? meine[f.id] : "", "tpTipp_", gesperrt)}</div>
+        <div class="regel">${tpEsc(f.regel)}<br><i>Beispiel: ${tpEsc(f.beispiel)}</i></div></div>`).join("");
+    const btn = document.getElementById("tpAbgeben"), st = document.getElementById("tpStatus");
+    btn.style.display = gesperrt ? "none" : "";
+    st.style.color = "#00873e";
+    st.style.fontWeight = "600";
+    if (meine) st.innerHTML = `✔ Deine Tipps sind abgegeben (${formatTs(meine._am)}). ` +
+      (tp.bezahlt[currentUser] ? `<span class="tp-bezahlt">Einsatz bezahlt ✔</span>` : `<span class="tp-offen">Bitte CHF ${TP_EINSATZ} per TWINT an Peter.</span>`);
+    else st.textContent = tpZu() ? "Tippschluss vorbei – keine Tipps mehr möglich." : "";
+
+    // Alle Tipps
+    if (!teilnehmer.length) document.getElementById("tpAlle").innerHTML = `<p class="muted">Noch niemand hat getippt.</p>`;
+    else {
+      let h = `<div class="tp-scroll"><table><tr><th>Frage</th>${teilnehmer.map(u => `<th>${tpEsc(u)}${tp.bezahlt[u] ? "" : " <span title='noch nicht bezahlt'>💸</span>"}</th>`).join("")}<th>Resultat</th></tr>`;
+      TP_FRAGEN.forEach((f, i) => {
+        h += `<tr><td class="links">${f.stich ? "★" : i + 1}. ${tpEsc(f.titel)}</td>`;
+        for (const u of teilnehmer) {
+          const v = tp.tipps[u][f.id], p = tpPunkte(f, v);
+          const cls = p === null ? "" : p === tpMax(f) ? "treffer" : p > 0 ? "halb" : "";
+          h += `<td class="${cls}">${tpEsc(tpZeige(f, v))}${p ? `<br><small>+${p}</small>` : ""}</td>`;
+        }
+        h += `<td><b>${tpEsc(tpZeige(f, tp.resultate[f.id]))}</b></td></tr>`;
+      });
+      document.getElementById("tpAlle").innerHTML = h + `</table></div><p class="muted">💸 = Einsatz noch nicht bezahlt. Nach der Saison: grün = volle Punktzahl, gelb = Teilpunkte.</p>`;
+    }
+
+    // Rangliste
+    const offen = TP_FRAGEN.filter(f => !f.stich && tpLeer(tp.resultate[f.id])).length;
+    if (!teilnehmer.length || offen === TP_FRAGEN.filter(f => !f.stich).length) {
+      document.getElementById("tpRangliste").innerHTML = `<p class="muted">Die Rangliste erscheint, sobald nach der Saison die Resultate eingetragen sind.</p>`;
+      return;
+    }
+    const stichF = TP_FRAGEN.find(f => f.stich), stichRes = tp.resultate[stichF.id];
+    const zeilen = teilnehmer.map(u => {
+      const t = tp.tipps[u];
+      return { u,
+        pkt: TP_FRAGEN.reduce((s, f) => s + (tpPunkte(f, t[f.id]) || 0), 0),
+        treffer: TP_FRAGEN.filter(f => !f.stich && tpPunkte(f, t[f.id]) === tpMax(f)).length,
+        stich: (tpLeer(stichRes) || tpLeer(t[stichF.id])) ? Infinity : Math.abs(t[stichF.id] - stichRes) };
+    }).sort((a, b) => b.pkt - a.pkt || a.stich - b.stich || b.treffer - a.treffer);
+    const med = ["🥇","🥈","🥉"];
+    document.getElementById("tpRangliste").innerHTML = `<p class="muted">${offen ? `Noch ${offen} Resultat(e) offen – Zwischenstand.` : "Schlussrangliste."}</p>
+      <table><tr><th>Rang</th><th>Name</th><th>Punkte</th><th>Volltreffer</th><th>Stichfrage ±</th></tr>
+      ${zeilen.map((z, i) => `<tr><td>${med[i] || i + 1}</td><td class="links">${tpEsc(z.u)}</td><td><b>${z.pkt}</b></td><td>${z.treffer}</td><td>${z.stich === Infinity ? "–" : z.stich}</td></tr>`).join("")}</table>`;
+  }
+  function tpCountdown() {
+    const el = document.getElementById("tpCountdown");
+    if (!el) return;
+    if (tpZu()) { el.textContent = "🔒 geschlossen"; return; }
+    const ms = TP_SCHLUSS - Date.now();
+    el.textContent = `noch ${Math.floor(ms / 864e5)} T ${Math.floor(ms % 864e5 / 36e5)} Std ${Math.floor(ms % 36e5 / 6e4)} Min`;
+  }
+  setInterval(tpCountdown, 30000);
+
+  document.getElementById("tpAbgeben").addEventListener("click", async () => {
+    if (!currentUser || tpZu()) return;
+    const t = tpLese("tpTipp_");
+    const fehlend = TP_FRAGEN.filter(f => t[f.id] === undefined).length;
+    if (!confirm(`Tipps endgültig abgeben?${fehlend ? `\n\n⚠️ ${fehlend} Frage(n) sind leer (= 0 Punkte).` : ""}\n\nDanach kannst du nichts mehr ändern. Einsatz: CHF ${TP_EINSATZ} per TWINT an Peter.`)) return;
+    const st = document.getElementById("tpStatus");
+    try {
+      await tpLaden();                       // frisch prüfen: schon getippt?
+      if (tp.tipps[currentUser]) { alert("Für " + currentUser + " wurden bereits Tipps abgegeben."); tpRender(); return; }
+      t._am = new Date().toISOString();
+      await setDoc(dataRef, { tippspiel: { tipps: { [currentUser]: t } } }, { merge: true });
+      await tpLaden(); tpRender();
+    } catch (e) { st.style.color = "#c8102e"; st.textContent = "Fehler beim Speichern: " + e.message; }
+  });
+
+  async function tpStart() { try { await tpLaden(); tpRender(); } catch (e) { console.error(e); } }
+
+  // ---- Admin ----
+  async function tpAdminLaden() {
+    await tpLaden();
+    const teilnehmer = users.filter(u => tp.tipps[u]);
+    const bez = teilnehmer.filter(u => tp.bezahlt[u]).length;
+    document.getElementById("tpAdminTeilnehmer").innerHTML = !teilnehmer.length ? `<p class="muted">Noch keine Tipps abgegeben.</p>` :
+      `<p><b>Pott: CHF ${teilnehmer.length * TP_EINSATZ}</b> · ${bez} von ${teilnehmer.length} bezahlt (CHF ${bez * TP_EINSATZ} eingegangen)</p>` +
+      teilnehmer.map(u => `<div class="adminGameRow"><span><b>${tpEsc(u)}</b> <span class="muted">getippt ${formatTs(tp.tipps[u]._am)}</span></span>
+        <span><label style="display:inline;margin:0;font-weight:600;"><input type="checkbox" class="tpBez" data-u="${tpEsc(u)}" style="width:auto;" ${tp.bezahlt[u] ? "checked" : ""}> bezahlt</label>
+        <button class="danger tpDel" data-u="${tpEsc(u)}" type="button">Tipp löschen</button></span></div>`).join("");
+    document.getElementById("tpAdminTeilnehmer").innerHTML +=
+      `<p class="muted">Noch nicht getippt: ${users.filter(u => !tp.tipps[u]).join(", ") || "–"}. «Tipp löschen» nur bei Fehlern – die Person kann danach neu tippen.</p>`;
+    document.querySelectorAll(".tpBez").forEach(cb => cb.addEventListener("change", async e => {
+      const u = e.target.dataset.u;
+      await updateDoc(dataRef, { [`tippspiel.bezahlt.${u}`]: e.target.checked ? true : deleteField() });
+      document.getElementById("tpAdminStatus").textContent = `✔ ${u}: ${e.target.checked ? "bezahlt" : "nicht bezahlt"}`;
+      tpAdminLaden();
+    }));
+    document.querySelectorAll(".tpDel").forEach(b => b.addEventListener("click", async e => {
+      const u = e.target.dataset.u;
+      if (!confirm(`Tipps von ${u} wirklich löschen? ${u} kann danach neu tippen.`)) return;
+      await updateDoc(dataRef, { [`tippspiel.tipps.${u}`]: deleteField() });
+      document.getElementById("tpAdminStatus").textContent = `✔ Tipps von ${u} gelöscht`;
+      tpAdminLaden();
+    }));
+    document.getElementById("tpAdminResultate").innerHTML = TP_FRAGEN.map((f, i) => `<div class="tp-frage">
+      <div class="nr">${f.stich ? "★" : i + 1}</div><div class="titel">${tpEsc(f.titel)}</div><div>${tpFeld(f, tp.resultate[f.id], "tpRes_", false)}</div></div>`).join("") +
+      `<datalist id="tpKaderListe">${tp.kader.map(n => `<option value="${tpEsc(n)}">`).join("")}</datalist>`;
+    document.getElementById("tpKader").value = tp.kader.join("\n");
+  }
+  document.getElementById("tpResultateSpeichern").addEventListener("click", async () => {
+    const resultate = tpLese("tpRes_");
+    const kader = document.getElementById("tpKader").value.split("\n").map(s => s.trim()).filter(Boolean);
+    await updateDoc(dataRef, { "tippspiel.resultate": resultate, "tippspiel.kader": kader });
+    document.getElementById("tpResStatus").textContent = "✔ Gespeichert";
+    tpAdminLaden();
   });
 
   // ====================================================================
