@@ -525,7 +525,7 @@
       <div class="tp-regeln-inhalt">
         <ul>
           <li><b>Einsatz:</b> 20 CHF pro Person, per <b>TWINT an Peter</b>. Der ganze Einsatz kommt in den Pott. Peter markiert im Admin, wer bezahlt hat.</li>
-          <li><b>Nur einmal:</b> Jede Person kann genau einmal tippen. Nach dem Abgeben lassen sich die Tipps <b>nicht mehr ändern</b>, also vorher gut überlegen.</li>
+          <li><b>Einmal teilnehmen:</b> Jede Person hat genau einen Tippschein (einmal 20 CHF). Deine Tipps kannst du <b>bis zum Tippschluss beliebig ändern</b>, es zählt der zuletzt gespeicherte Stand.</li>
           <li><b>Frist:</b> Tippen bis <b id="tpRegelFrist"></b>.</li>
           <li><b>Offen:</b> Alle Tipps sind sofort für alle sichtbar.</li>
           <li><b>Gewertet</b> wird die Meisterschaft (Brack Super League) nach der letzten Runde, also inkl. Finalrunde. Cup, Europacup, Testspiele und Barrage zählen nicht. Massgebend sind die offiziellen Zahlen der Swiss Football League.</li>
@@ -539,7 +539,7 @@
     </details>
     <h3 style="color:#0b3d1f;margin:1rem 0 .2rem;">Deine Tipps</h3>
     <div id="tpFragen"></div>
-    <div style="margin-top:.8rem;"><button id="tpAbgeben" type="button">Tipps endgültig abgeben</button> <span id="tpStatus"></span></div>
+    <div style="margin-top:.8rem;"><button id="tpAbgeben" type="button">Tipps abgeben</button> <span id="tpStatus"></span></div>
     <h3 style="color:#0b3d1f;margin:1.2rem 0 .2rem;">Alle Tipps</h3>
     <div id="tpAlle"></div>
     <h3 style="color:#0b3d1f;margin:1.2rem 0 .2rem;">🏆 Rangliste</h3>
@@ -1944,7 +1944,7 @@
 
     // Eigene Tipps
     const meine = tp.tipps[currentUser];
-    const gesperrt = !!meine || tpZu();
+    const gesperrt = tpZu();
     document.getElementById("tpFragen").innerHTML =
       TP_FRAGEN.map((f, i) => `<div class="tp-frage ${f.stich ? "stich" : ""}">
         <div class="nr">${f.stich ? "★" : i + 1}</div><div class="titel">${tpEsc(f.titel)}</div>
@@ -1952,9 +1952,10 @@
         <div class="regel">${tpEsc(f.regel)}<br><i>Beispiel: ${tpEsc(f.beispiel)}</i></div></div>`).join("");
     const btn = document.getElementById("tpAbgeben"), st = document.getElementById("tpStatus");
     btn.style.display = gesperrt ? "none" : "";
+    btn.textContent = meine ? "Änderungen speichern" : "Tipps abgeben";
     st.style.color = "#00873e";
     st.style.fontWeight = "600";
-    if (meine) st.innerHTML = `✔ Deine Tipps sind abgegeben (${formatTs(meine._am)}). ` +
+    if (meine) st.innerHTML = `✔ Deine Tipps sind abgegeben (zuletzt geändert ${formatTs(meine._am)})${gesperrt ? "" : ` – änderbar bis ${tpFristText()}`}. ` +
       (tp.bezahlt[currentUser] ? `<span class="tp-bezahlt">Einsatz bezahlt ✔</span>` : `<span class="tp-offen">Bitte CHF ${TP_EINSATZ} per TWINT an Peter.</span>`);
     else st.textContent = tpZu() ? "Tippschluss vorbei – keine Tipps mehr möglich." : "";
 
@@ -2006,13 +2007,17 @@
     if (!currentUser || tpZu()) return;
     const t = tpLese("tpTipp_");
     const fehlend = TP_FRAGEN.filter(f => t[f.id] === undefined).length;
-    if (!confirm(`Tipps endgültig abgeben?${fehlend ? `\n\n⚠️ ${fehlend} Frage(n) sind leer (= 0 Punkte).` : ""}\n\nDanach kannst du nichts mehr ändern. Einsatz: CHF ${TP_EINSATZ} per TWINT an Peter.`)) return;
+    const schonDabei = !!tp.tipps[currentUser];
+    if (!confirm(`${schonDabei ? "Änderungen speichern?" : "Tipps abgeben?"}${fehlend ? `\n\n⚠️ ${fehlend} Frage(n) sind leer (= 0 Punkte).` : ""}\n\nDu kannst deine Tipps bis ${tpFristText()} noch ändern.${schonDabei ? "" : `\nEinsatz: CHF ${TP_EINSATZ} per TWINT an Peter.`}`)) return;
     const st = document.getElementById("tpStatus");
     try {
       await tpLaden();                       // frisch prüfen: schon getippt?
-      if (tp.tipps[currentUser]) { alert("Für " + currentUser + " wurden bereits Tipps abgegeben."); tpRender(); return; }
+      if (tpZu()) { alert("Tippschluss ist vorbei."); tpRender(); return; }
+      const alt = tp.tipps[currentUser];
       t._am = new Date().toISOString();
-      await setDoc(dataRef, { tippspiel: { tipps: { [currentUser]: t } } }, { merge: true });
+      t._erstAm = (alt && (alt._erstAm || alt._am)) || t._am;
+      // ganzer Tippschein ersetzen (geleerte Felder verschwinden), nur ein Schein pro Person
+      await updateDoc(dataRef, { [`tippspiel.tipps.${currentUser}`]: t });
       await tpLaden(); tpRender();
     } catch (e) { st.style.color = "#c8102e"; st.textContent = "Fehler beim Speichern: " + e.message; }
   });
@@ -2026,7 +2031,7 @@
     const bez = teilnehmer.filter(u => tp.bezahlt[u]).length;
     document.getElementById("tpAdminTeilnehmer").innerHTML = !teilnehmer.length ? `<p class="muted">Noch keine Tipps abgegeben.</p>` :
       `<p><b>Pott: CHF ${teilnehmer.length * TP_EINSATZ}</b> · ${bez} von ${teilnehmer.length} bezahlt (CHF ${bez * TP_EINSATZ} eingegangen)</p>` +
-      teilnehmer.map(u => `<div class="adminGameRow"><span><b>${tpEsc(u)}</b> <span class="muted">getippt ${formatTs(tp.tipps[u]._am)}</span></span>
+      teilnehmer.map(u => `<div class="adminGameRow"><span><b>${tpEsc(u)}</b> <span class="muted">getippt ${formatTs(tp.tipps[u]._erstAm || tp.tipps[u]._am)}${tp.tipps[u]._erstAm && tp.tipps[u]._erstAm !== tp.tipps[u]._am ? ", geändert " + formatTs(tp.tipps[u]._am) : ""}</span></span>
         <span><label style="display:inline;margin:0;font-weight:600;"><input type="checkbox" class="tpBez" data-u="${tpEsc(u)}" style="width:auto;" ${tp.bezahlt[u] ? "checked" : ""}> bezahlt</label>
         <button class="danger tpDel" data-u="${tpEsc(u)}" type="button">Tipp löschen</button></span></div>`).join("");
     document.getElementById("tpAdminTeilnehmer").innerHTML +=
