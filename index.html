@@ -527,7 +527,7 @@
           <li><b>Einsatz:</b> 20 CHF pro Person, per <b>TWINT an Peter</b>. Der ganze Einsatz kommt in den Pott. Peter markiert im Admin, wer bezahlt hat.</li>
           <li><b>Einmal teilnehmen:</b> Jede Person hat genau einen Tippschein (einmal 20 CHF). Deine Tipps kannst du <b>bis zum Tippschluss beliebig ändern</b>, es zählt der zuletzt gespeicherte Stand.</li>
           <li><b>Frist:</b> Tippen bis <b id="tpRegelFrist"></b>.</li>
-          <li><b>Offen:</b> Alle Tipps sind sofort für alle sichtbar.</li>
+          <li><b>Geheim bis Tippschluss:</b> Bis zum Tippschluss sieht jeder nur seine eigenen Tipps und wer schon mitmacht. Die Tipps aller werden erst nach dem Tippschluss sichtbar.</li>
           <li><b>Gewertet</b> wird nur die Liga (Brack Super League) nach der letzten Runde, also inkl. Finalrunde. Cup, Europacup, Testspiele und Barrage zählen nicht. Massgebend sind die offiziellen Zahlen der Swiss Football League.</li>
           <li><b>Leer gelassen</b> = 0 Punkte für diese Frage.</li>
           <li><b>Teilpunkte:</b> Bei Zahlenfragen gibt es auch Punkte, wenn du knapp daneben liegst. «Daneben» heisst der Abstand zur richtigen Zahl, egal ob drüber oder drunter.</li>
@@ -1959,8 +1959,12 @@
       (tp.bezahlt[currentUser] ? `<span class="tp-bezahlt">Einsatz bezahlt ✔</span>` : `<span class="tp-offen">Bitte CHF ${TP_EINSATZ} per TWINT an Peter.</span>`);
     else st.textContent = tpZu() ? "Tippschluss vorbei – keine Tipps mehr möglich." : "";
 
-    // Alle Tipps
+    // Alle Tipps (erst nach Tippschluss sichtbar)
     if (!teilnehmer.length) document.getElementById("tpAlle").innerHTML = `<p class="muted">Noch niemand hat getippt.</p>`;
+    else if (!tpZu()) document.getElementById("tpAlle").innerHTML =
+      `<p style="font-size:1.6rem;margin:.3rem 0;">🔒</p><p class="muted">Die Tipps der anderen werden erst nach dem Tippschluss (${tpFristText()}) sichtbar.</p>
+       <p><b>Dabei sind (${teilnehmer.length}/${users.length}):</b> ${teilnehmer.map(u => tpEsc(u) + (tp.bezahlt[u] ? " ✔" : " 💸")).join(", ")}</p>
+       <p class="muted">✔ = bezahlt · 💸 = Einsatz noch offen</p>`;
     else {
       let h = `<div class="tp-scroll"><table><tr><th>Frage</th>${teilnehmer.map(u => `<th>${tpEsc(u)}${tp.bezahlt[u] ? "" : " <span title='noch nicht bezahlt'>💸</span>"}</th>`).join("")}<th>Resultat</th></tr>`;
       TP_FRAGEN.forEach((f, i) => {
